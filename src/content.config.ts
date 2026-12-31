@@ -1,4 +1,6 @@
-import { z, defineCollection } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 const blogSchema = z.object({
     title: z.string(),
@@ -38,9 +40,12 @@ const projectSchema = ({ image }: { image: Function }) => z.object({
 
 export type BlogSchema = z.infer<typeof blogSchema>;
 
-const blogCollection = defineCollection({ schema: blogSchema });
-const storeCollection = defineCollection({ schema: storeSchema });
-const projectCollection = defineCollection({ schema: projectSchema });
+const contentLoader = (collection: string) =>
+    glob({ pattern: "**/*.{md,mdx}", base: `./src/content/${collection}` });
+
+const blogCollection = defineCollection({ loader: contentLoader("blog"), schema: blogSchema });
+const storeCollection = defineCollection({ loader: contentLoader("store"), schema: storeSchema });
+const projectCollection = defineCollection({ loader: contentLoader("projects"), schema: projectSchema });
 
 export const collections = {
     'blog': blogCollection,

@@ -1,5 +1,5 @@
 ---
-import { CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import createSlug from "../../lib/createSlug";
 import { Image } from "astro:assets";
@@ -7,7 +7,7 @@ import { Image } from "astro:assets";
 export async function getStaticPaths() {
   const projectEntries = await getCollection("projects");
   return projectEntries.map((entry) => ({
-    params: { slug: createSlug(entry.data.title, entry.slug) },
+    params: { slug: createSlug(entry.data.title, entry.id) },
     props: { entry },
   }));
 }
@@ -18,7 +18,7 @@ interface Props {
 
 const { entry } = Astro.props;
 const project = entry.data;
-const { Content } = await entry.render();
+const { Content } = await render(entry);
 ---
 
 <BaseLayout title={project.title} description={project.description} image={project.heroImage?.src} sideBarActiveItemID="projects">

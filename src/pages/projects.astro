@@ -21,7 +21,7 @@ const projects = (await getCollection("projects")).sort(
           title={project.data.title}
           img={project.data.heroImage}
           desc={project.data.description}
-          url={"/projects/" + createSlug(project.data.title, project.slug)}
+          url={"/projects/" + createSlug(project.data.title, project.id)}
           badge={project.data.badge}
 
         />
