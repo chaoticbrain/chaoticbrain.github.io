@@ -2,14 +2,17 @@
 title: "Project Greenfly"
 description: "A web app for logging flights on RC aircraft: track drones, battery packs, locations, flight time, and per-drone and per-battery statistics."
 pubDate: "2025-10-10"
-badge: "WIP"
+badge: "MVP"
+heroImage: "./drones.webp"
 tags: ["web", "app", "rc", "drones"]
 ---
 
 ## Overview
 
-If you fly RC aircraft seriously, you build up data: which packs you flew, how long, where, and on which airframe.
-Most pilots track this in a spreadsheet or not at all.
+I am a data geek, and for a long time now I have logged every flight: which pack, how long, where, and on which
+airframe. Most RC pilots, even the serious ones, do not do this. You can buy apps for it, but I have always used a
+Google spreadsheet. I kept daydreaming about turning it into a web app, opening it up to other pilots, and then running
+some statistics on everyone's data.
 
 Project Greenfly is a web app for doing this properly. You log each flight, and the app keeps a history of every
 drone and battery pack you own. "Drone" covers any RC aircraft: multirotor, fixed-wing, or heli.
@@ -20,7 +23,7 @@ The web app is live at [projectgreenfly.com](https://projectgreenfly.com), with 
 
 ### Log Flight
 Logging a flight is the main job, so the Log Flight form is the home page, and a "+ Log Flight" button sits on every screen.
-A new account with no drones or batteries gets a two-step setup screen instead, because you can't log a flight without both.
+A new account with no drones or batteries gets a two-step setup screen instead, because you cannot log a flight without both.
 
 Each flight records:
 - Date and duration (type bare digits and it formats them as `MM:SS`)
@@ -32,8 +35,10 @@ Each flight records:
 The battery picker shows only packs that are compatible with the selected drone. Packs you fly most often with that drone come first.
 After you save, the form resets for the next pack.
 
+![The Log Flight form: drone, location, battery and end voltage, date, duration, wind, temperature, and notes](./log-flight.webp)
+
 ### Drones
-- Pick the manufacturer and model from a shared catalog, or add one if it's missing
+- Pick the manufacturer and model from a shared catalog, or add one if it is missing
 - Upload a photo; the app resizes and crops it to a square before upload
 - Set which batteries the drone can use (cell count and capacity ranges)
 - Search, sort, and filter the fleet by manufacturer
@@ -48,26 +53,32 @@ After you save, the form resets for the next pack.
 - A details page for each pack with its flight count, total flight time, and last flight
 - Decommission a worn-out or damaged pack
 
+![The Batteries list, with manufacturer, model, cells, voltage, capacity, C rating, purchase date, and flight count](./batteries.webp)
+
 ### Flights, Stats, and Settings
 - Browse, edit, and delete flights, and filter by drone or battery (type-to-filter, sorted A–Z)
 - A **My Stats** page with totals across all your flying
 - Metric or imperial units for temperature and wind
-- A bulk CSV import for drones, batteries, and flights, so an existing spreadsheet doesn't have to be typed in again
+- A bulk CSV import for drones, batteries, and flights, so an existing spreadsheet does not have to be typed in again
+
+![The My Stats page: total flights, time in the air, favorite drone, flights per drone, year by year, and flights per location](./my-stats.webp)
 
 ## Technical Approach
 
-The project is a monorepo with three apps that deploy separately:
+The project is a monorepo with three apps that deploy separately, backed by hosted services for data and sign-in:
 
 | Part | Stack | Runs on |
 |---|---|---|
 | App | React + TypeScript (Vite, Redux Toolkit, Bulma) | Azure Static Web Apps |
 | API | Python, FastAPI, SQLModel, Alembic | Azure Container Apps (scales to zero) |
 | Marketing site | Eleventy | Azure Static Web Apps |
+| Database | Serverless Postgres | Neon |
+| Drone photos | Object storage | Neon |
+| Sign-in | Auth0 | Auth0 |
 
-Data lives in **Neon** serverless Postgres, and drone photos live in Neon Object Storage. **Auth0** handles sign-in.
 GitHub Actions builds and deploys each part. Azure Application Insights collects telemetry from both the frontend and the backend.
 
-The UI is designed for a phone first, since you log flights at the field. On mobile there's a bottom tab bar with Log Flight one tap away.
+The UI is designed for a phone first, since you log flights at the field. On mobile there is a bottom tab bar with Log Flight one tap away.
 Forms switch to a two-column layout on desktop.
 
 ## Status
